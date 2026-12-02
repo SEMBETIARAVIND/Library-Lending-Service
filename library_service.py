@@ -1,3 +1,4 @@
+
 from models import Loan
 from datetime import date, timedelta
 from uuid import uuid4
@@ -14,6 +15,31 @@ class LibraryService:
     def __init__(self, book_repository, loan_repository):
         self.book_repository = book_repository
         self.loan_repository = loan_repository
+
+    def search_books(self, query):
+        query = query.lower().strip()
+        results = []
+
+        for book in self.book_repository.list():
+            title = book.title.lower()
+            author = book.author.lower()
+
+            score = 0
+
+            if title == query:
+                score += 10
+            elif query in title:
+                score += 5
+
+            if query in author:
+                score += 3
+
+            if score > 0:
+                results.append((book, score))
+
+        results.sort(key=lambda item: item[1], reverse=True)
+
+        return results[:10]
 
     def checkout(self, isbn, borrower_name):
 
